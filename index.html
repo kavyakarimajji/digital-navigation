@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Navigator – Find Your Way</title>
+  <meta name="description" content="Interactive college campus navigation system. Select your location and destination to find the best walking path on campus." />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="icon">🏛️</span>
+    Campus <em>Navigator</em>
+  </div>
+  <div class="navbar-links">
+    <button class="nav-btn active" onclick="scrollTo(0,0)">🗺️ Map</button>
+    <button class="nav-btn" onclick="document.getElementById('floor-viewer').scrollIntoView({behavior:'smooth'})">🏢 Floors</button>
+    <a href="admin.html" class="nav-btn admin-btn">🔐 Admin</a>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <h1>🎓 College Campus Navigator</h1>
+  <p>Lost on campus? Select your current location and destination — we'll show you the shortest path instantly.</p>
+</section>
+
+<!-- ══════════ MAIN LAYOUT ════════════════════════════════════════════════ -->
+<div class="main-layout">
+
+  <!-- ─────── LEFT SIDEBAR ──────────────────────────────────────────────── -->
+  <aside>
+
+    <!-- Search -->
+    <div class="panel" style="margin-bottom:1rem">
+      <div class="panel-header">
+        <span class="icon">🔍</span>
+        <h2>Quick Search</h2>
+      </div>
+      <div class="panel-body">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="text"
+            placeholder="Search any location…"
+            autocomplete="off"
+          />
+          <div id="search-suggestions" class="search-suggestions"></div>
+        </div>
+        <p class="text-muted" style="font-size:.78rem">Type a room, lab, department, or facility name to auto-fill the destination.</p>
+      </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="panel" style="margin-bottom:1rem">
+      <div class="panel-header">
+        <span class="icon">🧭</span>
+        <h2>Navigation</h2>
+      </div>
+      <div class="panel-body">
+        <!-- From -->
+        <div class="select-group">
+          <div class="section-label">📍 Current Location</div>
+          <select id="from-select" class="styled-select">
+            <option value="">— Select Starting Location —</option>
+          </select>
+        </div>
+        <!-- To -->
+        <div class="select-group">
+          <div class="section-label">🚩 Destination</div>
+          <select id="to-select" class="styled-select">
+            <option value="">— Select Destination —</option>
+          </select>
+        </div>
+        <!-- Buttons -->
+        <button id="find-path-btn" class="btn btn-primary btn-full">
+          🗺️ Find Path
+        </button>
+        <button id="clear-btn" class="btn btn-ghost btn-full mt-1">
+          🗑️ Clear
+        </button>
+
+        <!-- Step-by-step directions -->
+        <div id="directions-panel" class="directions-panel">
+          <div class="directions-header">
+            <span>📋 Step-by-Step Directions</span>
+            <span id="dist-badge" class="dist-badge">—</span>
+          </div>
+          <ul id="direction-steps" class="direction-steps"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Department Quick Access -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="icon">🏗️</span>
+        <h2>Departments</h2>
+      </div>
+      <div class="panel-body">
+        <p class="text-muted" style="font-size:.78rem;margin-bottom:.75rem">Click a department to view its floor plan.</p>
+        <div id="dept-quick-grid" class="dept-grid"></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ─────── MAP PANEL ─────────────────────────────────────────────────── -->
+  <div style="display:flex;flex-direction:column;gap:1.5rem">
+    <div class="map-panel">
+      <div class="map-toolbar">
+        <span class="map-toolbar-title">📍 Interactive Campus Map</span>
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>ECE</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>CSE</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div>EEE</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Mech</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#34d399"></div>Civil</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2dd4bf"></div>IT</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(45,212,191,.7);border:1px dashed #2dd4bf"></div>Route</div>
+        </div>
+      </div>
+      <div id="campus-svg-wrapper">
+        <!-- SVG injected by map.js -->
+        <svg id="campus-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <!-- ─────── FLOOR VIEWER ───────────────────────────────────────────── -->
+    <div id="floor-viewer" class="floor-viewer">
+      <div class="map-toolbar" style="border-bottom:1px solid var(--border)">
+        <span class="map-toolbar-title" id="floor-viewer-title">🏢 Department Floor Plan</span>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('floor-viewer').classList.remove('visible')">✕ Close</button>
+      </div>
+      <div class="floor-tabs" id="floor-tabs"></div>
+      <div id="floor-svg-wrapper">
+        <!-- Floor SVG injected by floor.js -->
+      </div>
+    </div>
+
+  </div><!-- end right col -->
+
+</div><!-- end main-layout -->
+
+<!-- ══════════ CAMPUS INFO SECTION ════════════════════════════════════════ -->
+<section style="max-width:1600px;margin:0 auto 3rem;padding:0 2rem">
+  <hr class="divider" />
+  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem">🏫 Campus Facilities</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem" id="facilities-grid"></div>
+</section>
+
+<!-- ══════════ FOOTER ══════════════════════════════════════════════════════ -->
+<footer style="border-top:1px solid var(--border);padding:1.5rem 2rem;text-align:center;color:var(--text-muted);font-size:.8rem">
+  🏛️ Campus Navigator &nbsp;·&nbsp; Helping students find their way &nbsp;·&nbsp;
+  <a href="admin.html" style="color:var(--accent)">Admin Panel</a>
+</footer>
+
+<!-- ══════════ TOAST CONTAINER ════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ══════════ SCRIPTS ════════════════════════════════════════════════════ -->
+<script src="js/data/campus.js"></script>
+<script src="js/data/graph.js"></script>
+<script src="js/map.js"></script>
+<script src="js/floor.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  // ── Bootstrap ─────────────────────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    // Init campus map
+    window.CampusMap.init();
+    // Init UI / dropdowns / search
+    window.CampusUI.init();
+    // Render facilities grid
+    renderFacilitiesGrid();
+  });
+
+  function renderFacilitiesGrid() {
+    const grid = document.getElementById('facilities-grid');
+    if (!grid) return;
+    window.CampusData.FACILITIES.forEach(fac => {
+      const card = document.createElement('div');
+      card.className = 'dept-card';
+      card.innerHTML = `<span class="dept-icon">${fac.icon}</span>${fac.name}`;
+      card.style.cursor = 'pointer';
+      card.title = `Navigate to ${fac.name}`;
+      card.addEventListener('click', () => {
+        const toSel = document.getElementById('to-select');
+        if (toSel) { toSel.value = fac.id; }
+        window.CampusUI.showToast(`📍 Destination: ${fac.name}. Now select your starting location and click Find Path.`, 'info');
+      });
+      grid.appendChild(card);
+    });
+  }
+</script>
+</body>
+</html>
